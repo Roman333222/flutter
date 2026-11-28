@@ -39,4 +39,17 @@ void main() {
     );
     expect(weather.heatIndex, -8);
   });
+
+  test('Индекс жары для 32 °C и влажности 78% равен примерно 43,5 °C', () {
+    final weather = WeatherInfo(
+      city: 'Чита',
+      temperature: 32,
+      feelsLike: 32,
+      humidity: 78,
+      description: 'Ясно',
+      windSpeed: 0,
+      updatedAt: DateTime(2026),
+    );
+    expect(weather.heatIndex, closeTo(43.5, 0.1));
+  });
 }
