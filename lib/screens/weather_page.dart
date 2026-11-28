@@ -93,11 +93,11 @@ class WeatherPage extends StatelessWidget {
                     TextButton.icon(
                       onPressed: () => launchUrl(
                         Uri.parse(
-                          'https://www.who.int/health-topics/heatwaves',
+                          'https://44.rospotrebnadzor.ru/sanitarnyj_nadzor/7107/',
                         ),
                       ),
                       icon: const Icon(Icons.open_in_new),
-                      label: const Text('Рекомендации в жару'),
+                      label: const Text('Как защититься от жары'),
                     ),
                   ],
                 ),
