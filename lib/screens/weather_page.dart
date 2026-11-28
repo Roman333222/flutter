@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../cubit/weather_cubit.dart';
 import '../cubit/weather_state.dart';
 import 'developer_page.dart';
+import 'heat_index_page.dart';
 
 class WeatherPage extends StatelessWidget {
   const WeatherPage({super.key});
@@ -75,16 +76,19 @@ class WeatherPage extends StatelessWidget {
                       'Влажность: ${weather.humidity}% · Ветер: ${weather.windSpeed.toStringAsFixed(1)} км/ч',
                     ),
                     const Divider(height: 28),
-                    Text(
-                      'Индекс жары: ${weather.heatIndex.toStringAsFixed(1)} °C',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const Text('Расчёт по температуре и влажности.'),
                     FilledButton.icon(
                       onPressed: () =>
-                          context.read<WeatherCubit>().saveHeatIndex(weather),
-                      icon: const Icon(Icons.save),
-                      label: const Text('Сохранить расчёт'),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => HeatIndexPage(
+                                initialTemperature: weather.temperature,
+                                initialHumidity: weather.humidity,
+                              ),
+                            ),
+                          ),
+                      icon: const Icon(Icons.calculate),
+                      label: const Text('Рассчитать индекс жары'),
                     ),
                     TextButton.icon(
                       onPressed: () => launchUrl(
