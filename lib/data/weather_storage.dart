@@ -11,6 +11,8 @@ class WeatherStorage {
     final prefs = await SharedPreferences.getInstance();
     return (prefs.getStringList(_weatherKey) ?? [])
         .map((s) => WeatherInfo.fromJson(jsonDecode(s) as Map<String, dynamic>))
+        // Ignore the old Washington test entry from the previous version.
+        .where((weather) => weather.city == 'Чита')
         .toList();
   }
 

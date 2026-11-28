@@ -8,45 +8,45 @@ class WeatherApi {
   WeatherApi({http.Client? client}) : _client = client ?? http.Client();
   final http.Client _client;
   Future<WeatherInfo> fetchWeather() async {
-    final pointResponse = await _client.get(
-      Uri.https('api.weather.gov', '/points/38.8894,-77.0352'),
-      headers: {'User-Agent': 'FlutterWeatherStudentApp/1.0'},
-    ).timeout(const Duration(seconds: 15));
-    if (pointResponse.statusCode != 200) {
-      throw Exception('Не удалось получить прогноз для Вашингтона');
-    }
-    final point = jsonDecode(pointResponse.body) as Map<String, dynamic>;
-    final properties = point['properties'] as Map<String, dynamic>;
-    final forecastResponse = await _client.get(
-      Uri.parse(properties['forecastHourly'] as String),
-      headers: {'User-Agent': 'FlutterWeatherStudentApp/1.0'},
-    ).timeout(const Duration(seconds: 15));
-    if (forecastResponse.statusCode != 200) {
+    final response = await _client
+        .get(
+          Uri.https('api.open-meteo.com', '/v1/forecast', {
+            'latitude': '52.0336',
+            'longitude': '113.5010',
+            'current': 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
+            'timezone': 'Asia/Chita',
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
       throw Exception('Сервис погоды временно недоступен');
     }
-    final forecast = jsonDecode(forecastResponse.body) as Map<String, dynamic>;
-    final periods = forecast['properties']['periods'] as List<dynamic>;
-    if (periods.isEmpty) throw Exception('Прогноз не найден');
-    final current = periods.first as Map<String, dynamic>;
-    final value = (current['temperature'] as num).toDouble();
-    final celsius = current['temperatureUnit'] == 'F'
-        ? (value - 32) * 5 / 9
-        : value;
-    final humidity =
-        (current['relativeHumidity']?['value'] as num?)?.round() ?? 50;
-    final windMph =
-        double.tryParse((current['windSpeed'] as String).split(' ').first) ?? 0;
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final current = data['current'] as Map<String, dynamic>;
     return WeatherInfo(
-      city:
-          properties['relativeLocation']['properties']['city'] as String? ??
-          'Вашингтон',
-      temperature: celsius,
-      humidity: humidity,
-      description: current['shortForecast'] as String,
-      windSpeed: windMph * 1.60934,
-      updatedAt: DateTime.now(),
+      city: 'Чита',
+      temperature: (current['temperature_2m'] as num).toDouble(),
+      feelsLike: (current['apparent_temperature'] as num).toDouble(),
+      humidity: (current['relative_humidity_2m'] as num).round(),
+      description: _description((current['weather_code'] as num).toInt()),
+      windSpeed: (current['wind_speed_10m'] as num).toDouble(),
+      updatedAt: DateTime.parse(current['time'] as String),
     );
   }
+
+  String _description(int code) => switch (code) {
+    0 => 'Ясно',
+    1 || 2 => 'Преимущественно ясно или переменная облачность',
+    3 => 'Пасмурно',
+    45 || 48 => 'Туман',
+    51 || 53 || 55 || 56 || 57 => 'Морось',
+    61 || 63 || 65 || 66 || 67 => 'Дождь',
+    71 || 73 || 75 || 77 => 'Снег',
+    80 || 81 || 82 => 'Ливень',
+    85 || 86 => 'Снегопад',
+    95 || 96 || 99 => 'Гроза',
+    _ => 'Погодные данные получены',
+  };
 
   void dispose() => _client.close();
 }

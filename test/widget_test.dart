@@ -1,31 +1,42 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:my_app/cubit/cats_cubit.dart';
-import 'package:my_app/cubit/cats_state.dart';
-import 'package:my_app/requests/cats_api.dart';
+import 'package:my_app/models/weather_info.dart';
+import 'package:my_app/requests/weather_api.dart';
 
 void main() {
-  test('Запрос читает фотографии и передаёт limit=10', () async {
-    final client = MockClient((request) async {
-      expect(request.url.queryParameters['limit'], '10');
-      return http.Response(
-        '[{"id":"cat1","url":"https://example.com/cat.jpg","width":400,"height":300}]',
-        200,
-      );
-    });
-    final api = CatsApi(client: client);
-    final cats = await api.fetchCats();
-    expect(cats.single.id, 'cat1');
-    expect(cats.single.width, 400);
-    api.dispose();
-  });
+  test(
+    'API запрашивает координаты Читы и преобразует текущую погоду',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.url.host, 'api.open-meteo.com');
+        expect(request.url.queryParameters['latitude'], '52.0336');
+        expect(request.url.queryParameters['longitude'], '113.5010');
+        return http.Response('''
+        {"current":{"time":"2026-11-28T13:45","temperature_2m":-8.4,
+        "relative_humidity_2m":78,"apparent_temperature":-12.3,
+        "weather_code":3,"wind_speed_10m":3.9}}
+      ''', 200);
+      });
+      final api = WeatherApi(client: client);
+      final weather = await api.fetchWeather();
+      expect(weather.city, 'Чита');
+      expect(weather.temperature, -8.4);
+      expect(weather.description, 'Пасмурно');
+      api.dispose();
+    },
+  );
 
-  test('Cubit показывает ошибку при неуспешном ответе', () async {
-    final client = MockClient((request) async => http.Response('error', 500));
-    final cubit = CatsCubit(CatsApi(client: client));
-    await cubit.load();
-    expect(cubit.state, isA<CatsError>());
-    await cubit.close();
+  test('В холодную погоду индекс жары равен температуре воздуха', () {
+    final weather = WeatherInfo(
+      city: 'Чита',
+      temperature: -8,
+      feelsLike: -12,
+      humidity: 78,
+      description: 'Снег',
+      windSpeed: 3,
+      updatedAt: DateTime(2026),
+    );
+    expect(weather.heatIndex, -8);
   });
 }

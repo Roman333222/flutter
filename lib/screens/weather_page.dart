@@ -69,6 +69,9 @@ class WeatherPage extends StatelessWidget {
                     ),
                     Text(weather.description),
                     Text(
+                      'Ощущается как: ${weather.feelsLike.toStringAsFixed(1)} °C',
+                    ),
+                    Text(
                       'Влажность: ${weather.humidity}% · Ветер: ${weather.windSpeed.toStringAsFixed(1)} км/ч',
                     ),
                     const Divider(height: 28),
@@ -85,7 +88,9 @@ class WeatherPage extends StatelessWidget {
                     ),
                     TextButton.icon(
                       onPressed: () => launchUrl(
-                        Uri.parse('https://www.weather.gov/safety/heat'),
+                        Uri.parse(
+                          'https://www.who.int/health-topics/heatwaves',
+                        ),
                       ),
                       icon: const Icon(Icons.open_in_new),
                       label: const Text('Рекомендации в жару'),
