@@ -10,16 +10,10 @@ class DeveloperPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ListTile(
-            leading: Icon(Icons.person),
-            title: Text('Осипов Роман'),
-            subtitle: Text('Разработчик приложения'),
-          ),
+          ListTile(leading: Icon(Icons.person), title: Text('Осипов Роман')),
           ListTile(leading: Icon(Icons.school), title: Text('Группа ИСТУ-23')),
           ListTile(leading: Icon(Icons.location_city), title: Text('Чита')),
-          Text(
-            'Контакты: добавьте свой адрес электронной почты перед сдачей работы.',
-          ),
+          Text('Контакты: roman_roma_osipov05@mail.ru'),
         ],
       ),
     ),
